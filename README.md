@@ -152,6 +152,12 @@ Notification history and do-not-disturb mode.
 
 ![YŌKAI notification panel](docs/screenshots/notifications.png)
 
+### Movement reminder
+
+A centered prompt to stand up, stretch or take a short walk.
+
+![YŌKAI movement reminder with Done and In 5 minutes buttons](docs/screenshots/movement-reminder.png)
+
 ## Wallpapers
 
 Add PNG, JPEG or WebP images to `wallpapers/` and rebuild. Stage new files with
