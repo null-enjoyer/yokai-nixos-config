@@ -1,0 +1,53 @@
+--- a/src/internal/handle_file_operations.go
++++ b/src/internal/handle_file_operations.go
+@@ -9,6 +9,7 @@
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
++	"syscall"
+ 	"time"
+ 
+ 	variable "github.com/yorukot/superfile/src/config"
+@@ -246,7 +247,11 @@
+ 	}
+ 	slog.Debug("handle_file_operations.copySingleItem", "cut", cut,
+ 		"panel location", panel.GetFocusedItem().Location)
+-	m.clipboard.Add(panel.GetFocusedItem().Location)
++	path := panel.GetFocusedItem().Location
++	m.clipboard.Add(path)
++	if !cut {
++		publishSystemClipboard([]string{path})
++	}
+ }
+ 
+ // Copy all selected file or directory's paths to the clipboard
+@@ -260,6 +265,29 @@
+ 	slog.Debug("handle_file_operations.copyMultipleItem", "cut", cut,
+ 		"panel selected files", items)
+ 	m.clipboard.SetItems(items)
++	if !cut {
++		publishSystemClipboard(items)
++	}
++}
++
++func publishSystemClipboard(paths []string) {
++	helper := os.Getenv("SUPERFILE_SYSTEM_CLIPBOARD")
++	if helper == "" || os.Getenv("WAYLAND_DISPLAY") == "" {
++		return
++	}
++
++	cmd := exec.Command(helper, paths...)
++	// The system clipboard must survive closing the terminal.
++	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
++	if err := cmd.Start(); err != nil {
++		slog.Warn("Could not start system clipboard helper", "error", err)
++		return
++	}
++	go func() {
++		if err := cmd.Wait(); err != nil {
++			slog.Debug("System clipboard helper exited with an error", "error", err)
++		}
++	}()
+ }
+ 
+ func (m *model) getPasteItemCmd() tea.Cmd {
