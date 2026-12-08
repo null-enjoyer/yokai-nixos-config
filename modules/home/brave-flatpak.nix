@@ -44,7 +44,7 @@ in {
     xdg.desktopEntries.brave-browser = {
       name = "Brave Web Browser";
       genericName = "Web Browser";
-      exec = "${config.programs.brave.finalPackage}/bin/brave %U";
+      exec = "${config.programs.brave.finalPackage}/bin/brave @@u %U @@";
       icon = "com.brave.Browser";
       terminal = false;
       categories = [ "Network" "WebBrowser" ];
@@ -59,7 +59,7 @@ in {
       [Desktop Entry]
       Type=Application
       Name=Brave Web Browser
-      Exec=${config.programs.brave.finalPackage}/bin/brave %U
+      Exec=${config.programs.brave.finalPackage}/bin/brave @@u %U @@
       Icon=com.brave.Browser
       NoDisplay=true
     '';
